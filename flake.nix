@@ -16,6 +16,9 @@
     let
       system = "x86_64-linux";
       lib = nixpkgs.lib;
+      harness = import ./tests {
+        inherit self nixpkgs nixpkgs-unstable disko nix-snapd system;
+      };
       baseModules = [
         self.nixosModules.default
         disko.nixosModules.disko
@@ -27,6 +30,9 @@
       ];
     in
     {
+      inherit (harness) tests;
+      legacyPackages.${system}.vmTests = harness.vmTests;
+
       # ---------------------------------------------------------------------------
       # Modules — notenix-local NixOS modules (no shkatle dependency)
       # ---------------------------------------------------------------------------

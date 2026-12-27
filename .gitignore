@@ -1,5 +1,6 @@
 .*
 !.envrc
+!.gitea
 !.gitignore
 !.pre-commit-config.yaml
 *.qcow2

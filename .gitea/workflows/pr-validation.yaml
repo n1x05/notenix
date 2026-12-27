@@ -1,0 +1,26 @@
+name: PR validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: nix
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Eval tests
+        shell: bash
+        run: nix run --no-write-lock-file --inputs-from . nixpkgs#nix-unit -- --flake .#tests
+
+      - name: Check flake
+        shell: bash
+        run: nix flake check --no-write-lock-file

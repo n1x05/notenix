@@ -1,0 +1,31 @@
+name: VM tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: Test name under legacyPackages.x86_64-linux.vmTests (empty runs all)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  vm:
+    runs-on: nix
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run VM tests
+        shell: bash
+        env:
+          MODULE: ${{ inputs.module }}
+        run: |
+          set -euo pipefail
+          names=${MODULE:-$(nix eval --no-write-lock-file --raw .#legacyPackages.x86_64-linux.vmTests --apply 'a: toString (builtins.attrNames a)')}
+          for name in $names; do
+            nix build -L --no-link --no-write-lock-file ".#legacyPackages.x86_64-linux.vmTests.$name"
+          done
