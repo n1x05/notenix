@@ -60,7 +60,6 @@ in
 
     # Silent boot: hide kernel/systemd log lines, show Plymouth splash instead.
     boot.kernelParams = [ "quiet" "splash" "loglevel=3" "udev.log_level=3" ];
-    boot.initrd.verbose = false;
     boot.consoleLogLevel = 0;
     boot.plymouth.enable = true;
 
