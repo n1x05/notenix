@@ -38,7 +38,7 @@ _files/                 — helper scripts (notify-users.sh)
 
 | Input | Purpose |
 |-------|---------|
-| `nixpkgs` | nixos-25.11 |
+| `nixpkgs` | nixos-26.05 |
 | `disko` | disk partitioning for install |
 
 ## Option namespace

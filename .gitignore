@@ -1,9 +1,9 @@
-.*
-!.envrc
-!.gitea
-!.gitignore
-!.pre-commit-config.yaml
+.direnv/
+.etc-nixos/
+.vscode/
+*.code-workspace
 *.qcow2
-/result*
+result/
+.pytest_cache/
 __pycache__/
 *.pyc
