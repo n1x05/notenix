@@ -1,7 +1,13 @@
 # vm.nix — VM nixosConfiguration for `nix run .#vm`
 # Imported by flake.nix as nixosConfigurations.vm.
+# Set NOTENIX_VM_GPU=off to disable host GPU acceleration (software
+# rendering in the guest + VNC on :90). Useful on hosts where the QEMU
+# GTK display cannot create an EGL/DMABUF context (e.g. remote sessions).
+# Requires --impure (flake eval is pure by default, so getEnv is invisible):
+#   NOTENIX_VM_GPU=off nix run .#vm --impure
 { lib, nixpkgs, nix-snapd, system, kanal }:
 let
+  vmGpu = builtins.getEnv "NOTENIX_VM_GPU" != "off";
   # Single source of truth for VM identity — reused in both vmOverrides
   # and the seeded /etc/nixos/machine.nix activation script below.
   vmHostName     = "notenix-vm";
@@ -88,13 +94,20 @@ let
       virtualisation.diskSize    = 16384;
       virtualisation.memorySize  = 8192;
       virtualisation.cores       = 4;
-      virtualisation.graphics    = true;
+      virtualisation.graphics    = vmGpu;
       virtualisation.resolution  = { x = 1440; y = 900; };
-      # virtio-gpu with virgl gives GPU-accelerated rendering inside the VM
-      virtualisation.qemu.options = [
-        "-device" "virtio-vga-gl"
-        "-display" "gtk,gl=on,zoom-to-fit=off"
-      ];
+      # virtio-gpu with virgl gives GPU-accelerated rendering inside the VM.
+      # With NOTENIX_VM_GPU=off: plain virtio-gpu (guest software rendering),
+      # GTK window without GL plus a VNC listener on :90 as a fallback.
+      virtualisation.qemu.options =
+        if vmGpu then [
+          "-device" "virtio-vga-gl"
+          "-display" "gtk,gl=on,zoom-to-fit=off"
+        ] else [
+          "-device" "virtio-vga"
+          "-display" "gtk,zoom-to-fit=off"
+          "-vnc" ":90"
+        ];
       # Auto-login to GDM so the desktop appears immediately
       services.displayManager.autoLogin.enable = true;
       services.displayManager.autoLogin.user   = "user";
